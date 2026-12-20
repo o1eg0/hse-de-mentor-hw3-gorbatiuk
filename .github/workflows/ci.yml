@@ -69,7 +69,9 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ghcr.io/o1eg0/hse-de-mentor-hw3-gorbatiuk:ci-${{ github.sha }}
-          severity: CRITICAL
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: "1"
 
       - name: Login to GHCR

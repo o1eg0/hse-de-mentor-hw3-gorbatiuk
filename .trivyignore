@@ -1,0 +1,2 @@
+# По одному CVE на строку: причина и когда пересмотреть
+# На python:3.12-slim с ignore-unfixed fixed HIGH/CRITICAL сейчас нет (venv исключен в .dockerignore)
