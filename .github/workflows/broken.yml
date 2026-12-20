@@ -1,7 +1,4 @@
-# СЛОМАННЫЙ workflow для задания lesson2/task04.
-# Здесь спрятаны ТРИ ошибки. Workflow не запустится / не допушит образ.
-# Найдите и исправьте все три — подсказок нет, логи GitHub Actions помогут.
-name: ci
+name: broken
 
 on:
   push:
@@ -12,7 +9,7 @@ permissions:
   packages: write
 
 env:
-  IMAGE: ghcr.io/${{ github.repository_owner }}/DEMO-APP
+  IMAGE: ghcr.io/${{ github.repository }}
 
 jobs:
   lint-test:
@@ -23,7 +20,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r app/requirements-dev.txt
-        - run: ruff check app
+      - run: ruff check app
       - run: pytest app/tests -v
 
   docker:
@@ -39,6 +36,12 @@ jobs:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           severity: CRITICAL
           exit-code: "1"
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push image
         uses: docker/build-push-action@v6
         with:
