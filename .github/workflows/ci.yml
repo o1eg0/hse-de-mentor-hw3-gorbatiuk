@@ -30,6 +30,8 @@ jobs:
   docker:
     needs: lint-test
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -89,3 +91,36 @@ jobs:
           build-args: APP_VERSION=${{ steps.ver.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
+
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run container and check endpoints
+        run: |
+          IMAGE="ghcr.io/o1eg0/hse-de-mentor-hw3-gorbatiuk:sha-${GITHUB_SHA}"
+          docker pull "$IMAGE"
+          docker run -d --name smoke -p 8000:8000 "$IMAGE"
+          for i in $(seq 1 15); do
+            if curl -s http://localhost:8000/health >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://localhost:8000/health | tee /tmp/health.json
+          echo ""
+          grep -q '"status":"ok"' /tmp/health.json
+          curl -sf http://localhost:8000/ | tee /tmp/index.json
+          echo ""
+          grep -q "${{ needs.docker.outputs.version }}" /tmp/index.json
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs smoke
