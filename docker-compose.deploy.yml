@@ -1,7 +1,7 @@
-# Деплой приложения: образ через Artifactory
+# Деплой приложения: образ через Artifactory (release)
 services:
   app:
-    image: localhost:8081/docker/o1eg0/hse-de-mentor-hw3-gorbatiuk:latest
+    image: localhost:8081/docker-release-local/hse-de-mentor-hw3-gorbatiuk:1.0.0
     platform: linux/amd64
     container_name: demo-app
     ports:
